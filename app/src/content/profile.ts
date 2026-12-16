@@ -45,7 +45,7 @@ export const profile: Profile = {
   bio: [
     "I'm an interdisciplinary (and now international!) scientist with a background in statistics, computer science, geographical science, and history. I am specialising in geospatial data science and Earth observation.",
     "My research interest is quantifying risk under climate change to support adaptation and sustainable decision-making. I have professional experience structuring climate-model data for infrastructure vulnerability studies alongside engineers and climate specialists.",
-    "In my free time, I am an avid hiker, reader, and crocheter.",
+    "In my free time, I am loving hiking around Salzburg, or reading when the weather is unfriendly!",
   ],
   linkedin: "https://www.linkedin.com/in/erica-molly-ryan",
   cvFile: undefined, // put a PDF in app/public/ (e.g. "cv.pdf") to offer a download
