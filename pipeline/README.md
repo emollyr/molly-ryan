@@ -25,6 +25,11 @@ Project-page charts (SVG, in `../app/src/assets/projects/`) come from
 the honours thesis page (no input data). Add `--preview DIR` to also
 write PNGs for checking by eye.
 
+The logos in the Journey intro card (`../app/src/assets/logos/web/`) come from
+`uv run logos.py`, using the originals in `../app/src/assets/logos/`. Each mark keeps its
+own colours; only its dark lettering is turned cream so it reads on the dark site. The EU
+emblem is the official NEG version from the EU download centre's `co-funded_en.zip`.
+
 The JULES groundwater figures (PNG, in `../app/src/assets/projects/jules/`) come from
 `Rscript pipeline/jules_figures.R`, run from the repository root, using the CSVs in
 `../data/raw/jules-slides/Rwork/groundwater_csv_tif/`. The script's header lists the
