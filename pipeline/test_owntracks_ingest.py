@@ -341,3 +341,31 @@ def test_timeline_output_has_only_dates(policy):
     assert {f["properties"]["kind"] for f in today["features"]} == {"fog", "explored"}
     assert today["timeline"] == fc["timeline"]
     assert [f["id"] for f in slider["features"]] == [0, 1]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        TimeoutError("timed out"),
+        ConnectionRefusedError(),
+        ing.urllib.error.URLError("timed out"),
+        ing.urllib.error.HTTPError("https://x", 502, "Bad Gateway", {}, None),
+    ],
+)
+def test_unreachable_recorder_exits_with_tempfail(monkeypatch, error):
+    def fail(*a, **k):
+        raise error
+
+    monkeypatch.setattr(ing.owntracks_client, "load_locations", fail)
+    with pytest.raises(SystemExit) as e:
+        ing.fetch_locations(None, refresh=False)
+    assert e.value.code == ing.RECORDER_UNREACHABLE
+
+
+def test_wrong_password_is_not_treated_as_unreachable(monkeypatch):
+    def fail(*a, **k):
+        raise ing.urllib.error.HTTPError("https://x", 401, "Unauthorized", {}, None)
+
+    monkeypatch.setattr(ing.owntracks_client, "load_locations", fail)
+    with pytest.raises(ing.urllib.error.HTTPError):
+        ing.fetch_locations(None, refresh=False)

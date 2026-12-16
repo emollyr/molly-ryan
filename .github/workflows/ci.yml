@@ -65,17 +65,38 @@ jobs:
           path: data/raw/terrain
           key: terrain-${{ hashFiles('pipeline/viewshed.py', 'pipeline/regions.json') }}-${{ steps.month.outputs.ym }}
       # Fetches location history with the repo secrets and writes only the sanitised
-      # app/public/data/fog-salzburg.geojson (docs/adr/0002). Fails the deploy if the
-      # Recorder can't be reached, so the live site keeps its last good map. If only
-      # Overpass is down, it publishes the map without gap filling.
+      # app/public/data/fog-salzburg*.geojson (docs/adr/0002). If only Overpass is down,
+      # it publishes the map without gap filling. If the Recorder can't be reached
+      # (exit 75), the next step republishes the live map, so the rest of the site still
+      # deploys. Any other failure stops the deploy.
       - name: Fog-of-war map
+        id: fog
         working-directory: pipeline
-        run: uv run owntracks_ingest.py
+        run: |
+          set +e
+          uv run owntracks_ingest.py
+          code=$?
+          if [ "$code" -eq 75 ]; then
+            echo "unreachable=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$code"
         env:
           OWNTRACKS_URL: ${{ secrets.OWNTRACKS_URL }}
           OWNTRACKS_USER: ${{ secrets.OWNTRACKS_USER }}
           OWNTRACKS_DEVICE: ${{ secrets.OWNTRACKS_DEVICE }}
           OWNTRACKS_PASSWORD: ${{ secrets.OWNTRACKS_PASSWORD }}
+      # Fallback: the files already published on the live site (public, never in git).
+      # If they can't be downloaded either, this fails and the live site is left as is.
+      - name: Fog-of-war map (fallback to live map)
+        if: steps.fog.outputs.unreachable == 'true'
+        run: |
+          for f in fog-salzburg.geojson fog-salzburg-timeline.geojson; do
+            curl --fail --silent --show-error --retry 3 -o "public/data/$f" "${SITE}data/$f"
+          done
+          echo "::warning title=Fog-of-war map not updated::OwnTracks Recorder unreachable; republished the live map"
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}/
       - run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
@@ -84,3 +105,10 @@ jobs:
         with: { path: app/dist }
       - id: deployment
         uses: actions/deploy-pages@v5
+      # After deploying, mark the run failed if the fallback was used, so GitHub's
+      # "run failed" email still says the fog map is stale.
+      - name: Report stale fog-of-war map
+        if: steps.fog.outputs.unreachable == 'true'
+        run: |
+          echo "::error title=Fog-of-war map not updated::The OwnTracks Recorder was unreachable. The site deployed with the previous map."
+          exit 1

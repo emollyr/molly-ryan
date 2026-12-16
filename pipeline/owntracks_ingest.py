@@ -41,6 +41,7 @@ import argparse
 import json
 import math
 import sys
+import urllib.error
 from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -58,6 +59,9 @@ HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE.parent / "app" / "public" / "data"
 POLICY_FILE = HERE / "privacy.yaml"
 REGIONS_FILE = HERE / "regions.json"
+# Exit code (EX_TEMPFAIL) when the Recorder can't be reached: CI then republishes the
+# live map instead of failing the deploy. Any other failure still stops the deploy.
+RECORDER_UNREACHABLE = 75
 EDITS_GLOB = "fog_edits*.geojson"  # hand corrections, see load_edits()
 DEBUG_FILE = HERE.parent / "data" / "processed" / "fog-debug.gpkg"
 UTM_33N = "EPSG:32633"  # metres, covers Salzburg
@@ -608,6 +612,19 @@ def seen_area(fixes: list[Fix], fog: dict, tl: dict, days=()) -> tuple[dict, lis
     return viewshed.seen_zones(first, terrain.transform), [(x, y) for x, y, _ in eyes], pieces
 
 
+def fetch_locations(cfg, refresh: bool) -> list[dict]:
+    """The Recorder's history; exits with RECORDER_UNREACHABLE if the server can't be
+    reached or is down (timeouts, refused connections, 5xx). Other HTTP errors, such as
+    a wrong password (401), are raised: they need fixing, not a fallback."""
+    try:
+        return owntracks_client.load_locations(cfg, refresh=refresh)
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        if isinstance(e, urllib.error.HTTPError) and e.code < 500:
+            raise
+        print(f"OwnTracks Recorder unreachable: {e}", file=sys.stderr)
+        sys.exit(RECORDER_UNREACHABLE)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--refresh", action="store_true", help="re-fetch months that are already cached")
@@ -638,7 +655,7 @@ def main():
         )
         fc = fog_collection(Polygon(), bbox, dp, status="no-data")
     else:
-        rows = owntracks_client.load_locations(cfg, refresh=a.refresh)
+        rows = fetch_locations(cfg, a.refresh)
         fixes = to_fixes(rows, policy, bbox, datetime.now(UTC))
         path_t, route_t, straight_t = [], [], []
         paths, gaps = link(fixes, fog, starts=path_t)
