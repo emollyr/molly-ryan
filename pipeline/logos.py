@@ -43,6 +43,27 @@ def cream_lettering(src: str, name: str, css_height_rem: float, is_lettering):
     save(im, name, css_height_rem)
 
 
+def cde_horizontal(src: str, name: str, css_height_rem: float):
+    """The stacked CDE logo re-set side by side, as in the programme's horizontal
+    version (cde_titelbild.jpg, too small and on white to use directly): the wordmark
+    is 0.55 of the mark's height, centred on it, 0.19 of its height to the right.
+    The wordmark keeps its native size and the mark is scaled to it, so nothing is
+    enlarged. The mark keeps its colours; the lettering becomes cream."""
+    im = Image.open(LOGOS / src).convert("RGBA")
+    mark = im.crop((0, 0, im.width, 900))  # ink ends at row 845, the wordmark starts at 969
+    mark = mark.crop(mark.getbbox())
+    text = im.crop((0, 900, im.width, im.height))
+    text = text.crop(text.getbbox())
+    text.putdata([(*CREAM, a) for _, _, _, a in text.get_flattened_data()])
+    m = round(text.height / 0.551)
+    mark = mark.resize((round(mark.width * m / mark.height), m), Image.LANCZOS)
+    gap = round(0.194 * m)
+    out = Image.new("RGBA", (mark.width + gap + text.width, m), (0, 0, 0, 0))
+    out.alpha_composite(mark, (0, 0))
+    out.alpha_composite(text, (mark.width + gap, (m - text.height) // 2))
+    save(out, name, css_height_rem)
+
+
 def eu_emblem(src: str, name: str, css_height_rem: float):
     im = Image.open(LOGOS / src).convert("RGBA")
     # The lettering is the only white; the flag is blue and yellow
@@ -87,8 +108,7 @@ def ubs(src: str, name: str):
 
 
 OUT.mkdir(exist_ok=True)
-# Wordmark below the mark: ink starts again at row 969 of 1295
-cream_lettering("CMIDE-logoCMYK.png", "cde.png", 2.4, lambda x, y: y >= 900)
+cde_horizontal("CMIDE-logoCMYK.png", "cde.png", 1.6)
 # Wordmark right of the green arch: ink starts again at column 341 of 1280
 cream_lettering("Universität_Salzburg_-_Logo.svg.webp", "plus.png", 1.6, lambda x, y: x >= 333)
 ubs("University_of_Southern_Brittany_(logo).svg", "ubs.svg")

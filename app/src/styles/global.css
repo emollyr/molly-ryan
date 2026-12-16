@@ -756,38 +756,39 @@ cite {
 .journey-intro-links {
   margin-top: var(--space-2);
 }
-/* The programme, its universities and its funder, under the photo and pitch.
-   Cream marks that sit back a little; the EU emblem is the widest, as its rules require */
-.journey-intro-logos {
-  --logo-h: 1.6rem;
-  grid-column: 1 / -1;
+/* The programme, its universities and its funder, pinned at the foot of the panel
+   (ProgrammeLogos). They sit back a little; the EU emblem is the widest, as its rules require */
+.programme-logos {
+  --logo-h: 1.65rem;
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  justify-content: space-between;
+  gap: var(--space-2);
   margin: 0;
-  padding: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
   list-style: none;
   border-top: 1px solid var(--glass-border);
 }
-.journey-intro-logos li {
+.programme-logos li {
   display: flex;
 }
-.journey-intro-logos a {
+.programme-logos a {
   display: flex;
   border-radius: 4px;
 }
-.journey-intro-logos img {
+.programme-logos img {
   display: block;
   height: var(--logo-h);
   width: auto;
   opacity: 0.88;
   transition: opacity 0.2s;
 }
-.journey-intro-logos img[data-tall] {
-  height: calc(var(--logo-h) * 1.5); /* stacked marks: room for their small wordmarks */
+.programme-logos img[data-tall] {
+  height: calc(var(--logo-h) * 1.5); /* UBS's stacked mark: room for its small wordmark */
 }
-.journey-intro-logos a:is(:hover, :focus-visible) img {
+.programme-logos a:is(:hover, :focus-visible) img {
   opacity: 1;
 }
 /* The space below the intro; the current chapter is centred in it */
@@ -1104,12 +1105,11 @@ cite {
   .journey-intro-pitch {
     font-size: 0.9rem;
   }
-  .journey-intro-logos {
+  .programme-logos {
     --logo-h: 1.15rem;
     flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding-top: var(--space-1);
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
   }
   .chapter-panel:not([data-intro]) .journey-intro,
   .chapter-panel[data-intro] :is(.chapter-viewport, .chapter-panel-toggle) {

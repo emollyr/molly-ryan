@@ -3,6 +3,7 @@ import { MapCanvas } from "@/map/MapCanvas";
 import { pages } from "@/routes";
 import { ChapterPanel } from "@/story/ChapterPanel";
 import { JourneyIntro } from "@/story/JourneyIntro";
+import { ProgrammeLogos } from "@/story/ProgrammeLogos";
 import { ScrollHint } from "@/story/ScrollHint";
 import { Story } from "@/story/Story";
 import { Timeline } from "@/story/Timeline";
@@ -22,7 +23,7 @@ export default function JourneyPage() {
       </h1>
       <MapCanvas />
       <Story />
-      <ChapterPanel intro={<JourneyIntro />} />
+      <ChapterPanel intro={<JourneyIntro />} footer={<ProgrammeLogos />} />
       <ScrollHint />
       <Timeline />
     </>

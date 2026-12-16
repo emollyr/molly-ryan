@@ -16,12 +16,12 @@ const DIMMED = 0.35;
  * the current chapter sits at the top of the space below the intro at full
  * strength, the others stay readable but dimmed. On phones it's a bottom sheet that
  * shows the intro until the visitor moves the film, then the current chapter,
- * expandable to its full text.
+ * expandable to its full text. An optional `footer` stays pinned at the bottom.
  *
  * Positions are written straight to CSS variables from a store subscription,
  * so scrolling never re-renders React; only `current` (an integer) does.
  */
-export function ChapterPanel({ intro }: { intro?: ReactNode }) {
+export function ChapterPanel({ intro, footer }: { intro?: ReactNode; footer?: ReactNode }) {
   const current = useStory((s) => Math.round(s.progress));
   const explored = useStory((s) => s.explored);
   const setPanelInset = useStory((s) => s.setPanelInset);
@@ -160,6 +160,7 @@ export function ChapterPanel({ intro }: { intro?: ReactNode }) {
           })}
         </ol>
       </div>
+      {footer}
     </aside>
   );
 }
