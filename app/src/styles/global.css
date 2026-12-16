@@ -283,6 +283,11 @@ a {
 .figure-grid .figure {
   margin: 0;
 }
+/* Figures side by side in matching frames (each image cropped to fill, centred) */
+.figure-pair img {
+  aspect-ratio: 8 / 7;
+  object-fit: cover;
+}
 /* APA reference list in MDX (<details className="references">): collapsed under its
    heading, hanging indent, long URLs wrap */
 .prose details.references {
@@ -1167,4 +1172,21 @@ cite {
   .site-header::after {
     display: none;
   }
+}
+/* Embedded app (e.g. Google Earth Engine): breaks out of the reading column to
+   (nearly) the full window width */
+.figure-embed {
+  position: relative;
+  left: 50%;
+  width: min(calc(100vw - 6rem), 90rem);
+  transform: translateX(-50%);
+}
+.figure-embed iframe {
+  display: block;
+  width: 100%;
+  height: min(85vh, 56rem);
+  min-height: 28rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: #fff;
 }

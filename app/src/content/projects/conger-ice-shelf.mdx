@@ -1,0 +1,152 @@
+---
+title: "On thinner ice: the Bowman Island Penguins"
+navTitle: Bowman Island Penguins
+date: 2026-12-16
+summary: In March 2022 the Conger Ice Shelf collapsed, cutting Bowman Island off from East Antarctica. I measured the loss with Sentinel-1 radar, then went looking for the island's emperor penguins in Sentinel-2 images from before and after.
+tags: [Sentinel-1, SAR, SNAP, QGIS, Google Earth Engine, Sentinel-2]
+chapter: salzburg
+place: plus-techno-z
+links:
+  - { label: "Explore the Earth Engine app", href: "https://manifest-vault-514612-i2.projects.earthengine.app/view/conger-ice-shelf" }
+---
+
+import { Figure } from "@/components/Figure";
+import labelledMap from "@/assets/projects/conger-ice-shelf/labelled-map.png";
+import radar11Feb from "@/assets/projects/conger-ice-shelf/radar-11Feb.png";
+import radar07Mar from "@/assets/projects/conger-ice-shelf/radar-07Mar.png";
+import radar19Mar from "@/assets/projects/conger-ice-shelf/radar-19Mar.png";
+import radar12Apr from "@/assets/projects/conger-ice-shelf/radar-12Apr.png";
+import lossMask from "@/assets/projects/conger-ice-shelf/loss-mask.png";
+import shelfLossMask from "@/assets/projects/conger-ice-shelf/shelf-loss-mask-sieved.png";
+import lossOverlay from "@/assets/projects/conger-ice-shelf/loss-overlay-12Apr.png";
+import penguinCloseup2021 from "@/assets/projects/conger-ice-shelf/penguin-closeup-2021.png";
+import penguinSightings from "@/assets/projects/conger-ice-shelf/penguin-sightings.gif";
+
+Off the coast of East Antarctica, on the sea ice beside Bowman Island, around 1 700 emperor penguins gather each winter to breed (Fretwell et al., 2012). The colony was first recorded in 1960, by a Soviet Antarctic expedition (Korotkevich, 1964). Until 2022, the island was connected to the mainland by the Conger Ice Shelf: a floating plate of ice, fed by glaciers from the continent.
+
+Emperor penguins don't breed on land. They stand on landfast sea ice, the band of coastal ice held in place by ice shelves, islands and grounded icebergs (Labrousse et al., 2021). It has to hold from the start of winter until the chicks fledge in December (Australian Antarctic Division, n.d.). Here, part of what held it in place was the Conger Ice Shelf.
+
+<div className="figure-grid figure-pair">
+  <Figure
+    src={labelledMap}
+    alt="Radar image of Bowman Island and Milovzorova Bay on 11 February 2022. A bright band of shelf ice joins the island to the mainland on the left."
+    width={944}
+    height={826}
+  >
+    Figure 1: The Conger Ice Shelf (bright band), Sentinel-1, 11 February 2022.
+  </Figure>
+  <Figure
+    src={penguinCloseup2021}
+    alt="Close-up Sentinel-2 image of sea ice off Bowman Island on 15 October 2021. Inside a red ring, faint brown patches of guano stain the white ice in two groups."
+    width={1094}
+    height={1118}
+  >
+    Figure 2: The colony's guano stain, Sentinel-2, 15 October 2021.
+  </Figure>
+</div>
+
+## March 2022: the shelf collapses
+
+In March 2022, East Antarctica had a heatwave, with temperatures reaching 40 °C above average (Wille et al., 2024). The Conger Shelf had been shrinking for years, but now it went all at once. Smaller pieces calved on 5 and 7 March, and in mid-March the last of the shelf broke up, leaving Bowman Island cut off from the continent.
+
+<div className="figure-grid">
+  <Figure src={radar11Feb} alt="Radar image on 11 February 2022: the shelf intact between the mainland and Bowman Island." width={944} height={826}>
+    Figure 3: 11 February 2022.
+  </Figure>
+  <Figure src={radar07Mar} alt="Radar image on 7 March 2022, after two smaller calving events." width={944} height={826}>
+    Figure 4: 7 March 2022.
+  </Figure>
+  <Figure src={radar19Mar} alt="Radar image on 19 March 2022, after the main collapse. The broken shelf still sits close to where it was." width={944} height={826}>
+    Figure 5: 19 March 2022.
+  </Figure>
+  <Figure src={radar12Apr} alt="Radar image on 12 April 2022. The shelf is gone and its pieces have drifted into the bay." width={944} height={826}>
+    Figure 6: 12 April 2022.
+  </Figure>
+</div>
+
+The collapse came just before the birds were due back: emperor penguins return to their colonies between late March and early May, at the start of the Antarctic winter (Australian Antarctic Division, n.d.). The colony was not on the ice when it broke. The question was whether there would still be ice for them to stand on when they came back.
+
+## How much ice was lost?
+
+The literature doesn't agree on how much of the shelf was lost: Walker et al. (2024) put the collapse at about 1 200 km², while Wille et al. (2024) say 135 km².
+
+Radar sees through cloud and the polar night, so I used Sentinel-1 images, processed in ESA's SNAP (European Space Agency, 2026), to calculate my own estimate. I compared each image against the one before it, using the log ratio of their backscatter. Where shelf ice breaks up and open water takes its place, the image goes dark.
+
+The biggest challenge to the analysis was the sea ice itself. It drifts, and on a change map, sea ice moving away shows up similarly to a shelf collapsing (Figure 7). Shelf ice is brighter than sea ice in radar, and it comes in one big block. So I kept only the pixels that were bright on 11 February (before the collapse) *and* had darkened by April, then I sieved out every patch smaller than 1,000 pixels (1.6 km²) in QGIS.
+
+<div className="figure-grid">
+  <Figure src={lossMask} alt="Map of every pixel that darkened between 11 February and 12 April 2022, scattered across the whole area." width={944} height={826}>
+    Figure 7: Every pixel whose radar backscatter dropped by at least 2.63 dB between 11 February and 12 April 2022.
+  </Figure>
+  <Figure src={shelfLossMask} alt="The same map, keeping only bright shelf ice and removing patches under 1,000 pixels. One large block remains between the mainland and the island." width={944} height={826}>
+    Figure 8: The same as Figure 7, but considering only shelf ice and removing patches under 1,000 pixels.
+  </Figure>
+</div>
+
+<Figure
+  src={lossOverlay}
+  alt="Radar image of 12 April 2022 with the area of shelf ice loss outlined in red, between the mainland and Bowman Island."
+  width={944}
+  height={826}
+>
+  Figure 9: The shelf ice lost between 11 February and 12 April 2022 (red), over the Sentinel-1 image from 12 April.
+</Figure>
+
+This method produced an estimate of 869 km² of shelf ice being lost, between the two published figures. The estimate is not exact. Pieces of shelf still in place on 12 April were never counted, which pulls the number down, while a few smaller polygons south of the island may be icebergs from an earlier collapse, which pushes it up. Whatever the exact figure, by April there was open water where the shelf had been, and Bowman Island stood on its own.
+
+## What about the penguins?
+
+From space, the penguins themselves are too small to see. A single bird is a speck inside one 10 m Sentinel-2 pixel. But a colony standing on the same patch of ice for months stains it brown with guano. Going through the September and October images from before the collapse, I found marks that are likely guano stains off Bowman Island in 2019, 2020 and 2021 (in two groups that year).
+
+After the collapse, the stain was back! The first record is from October 2022, in the Australian Antarctic Division's survey of emperor colonies (Wienecke, 2023), and I found it again in October 2024 and September 2026.
+
+<Figure
+  src={penguinSightings}
+  alt="Animation of Sentinel-2 images of the sea ice off Bowman Island, one per spring from 2019 to 2026. A red ring marks the brown guano stain of the colony each year, and an inset map shows every year's location."
+  width={1100}
+  height={567}
+>
+  Figure 10: The colony each spring, 2019–2026.
+</Figure>
+
+So, for now, the colony still has somewhere to stand. Without the shelf, sea ice has still formed around Bowman Island each winter, and the penguins have come back to it.
+
+## Explore it yourself
+
+The app below steps through the collapse in Sentinel-1 radar, then through each year's sighting in Sentinel-2.
+
+<div className="figure figure-embed">
+  <iframe
+    src="https://manifest-vault-514612-i2.projects.earthengine.app/view/conger-ice-shelf"
+    title="Google Earth Engine app: the Conger Ice Shelf collapse and the Bowman Island penguin colony"
+    loading="lazy"
+    allowFullScreen
+  />
+</div>
+
+<details className="references" id="references">
+<summary><h2>References</h2></summary>
+
+Australian Antarctic Division (n.d.). *Emperor penguin: breeding cycle*. Australian Antarctic Program. [antarctica.gov.au](https://www.antarctica.gov.au/about-antarctica/animals/penguins/emperor-penguin/breeding-cycle/)
+
+European Space Agency (2026). *SNAP: ESA Sentinel Application Platform* (Version 14.0). [step.esa.int](https://step.esa.int)
+
+Fretwell, P. T., LaRue, M. A., Morin, P., Kooyman, G. L., Wienecke, B., Ratcliffe, N., Fox, A. J., Fleming, A. H., Porter, C. and Trathan, P. N. (2012). An emperor penguin population estimate: the first global, synoptic survey of a species from space. *PLoS ONE*, 7(4), e33751. [doi:10.1371/journal.pone.0033751](https://doi.org/10.1371/journal.pone.0033751)
+
+Gerrish, L., Ireland, L., Fretwell, P., Cooper, P. and Skachkova, A. (2026). *Medium resolution vector polygons of the Antarctic coastline* (Version 7.12) [Data set]. NERC EDS UK Polar Data Centre. [doi:10.5285/c9c6d671-ad19-4a78-96b2-7d47e9bac46a](https://doi.org/10.5285/c9c6d671-ad19-4a78-96b2-7d47e9bac46a)
+
+Korotkevich, E. S. (1964). The distribution of emperor penguins. *Soviet Antarctic Expedition Information Bulletin*, 4, 371–375.
+
+Labrousse, S. et al. (2021). Landfast ice: a major driver of reproductive success in a polar seabird. *Biology Letters*, 17(6), 20210097. [doi:10.1098/rsbl.2021.0097](https://doi.org/10.1098/rsbl.2021.0097)
+
+Matsuoka, K. et al. (2021). Quantarctica, an integrated mapping environment for Antarctica, the Southern Ocean, and sub-Antarctic islands. *Environmental Modelling & Software*, 140, 105015. [doi:10.1016/j.envsoft.2021.105015](https://doi.org/10.1016/j.envsoft.2021.105015)
+
+Walker, C. C., Millstein, J. D., Miles, B. W. J., Cook, S., Fraser, A. D., Colliander, A., Misra, S., Trusel, L. D., Adusumilli, S., Roberts, C. and Fricker, H. A. (2024). Multi-decadal collapse of East Antarctica's Conger–Glenzer Ice Shelf. *Nature Geoscience*, 17(12), 1240–1248. [doi:10.1038/s41561-024-01582-3](https://doi.org/10.1038/s41561-024-01582-3)
+
+Wienecke, B. (2023). *Locations of Emperor Penguin colonies in East Antarctica, 2022* (Ver. 1). Australian Antarctic Data Centre. [doi:10.26179/rns1-1h32](https://doi.org/10.26179/rns1-1h32)
+
+Wille, J. D. et al. (2024). The extraordinary March 2022 East Antarctica "heat" wave. Part II: Impacts on the Antarctic ice sheet. *Journal of Climate*, 37(3), 779–799. [doi:10.1175/JCLI-D-23-0176.1](https://doi.org/10.1175/JCLI-D-23-0176.1)
+
+Contains modified Copernicus Sentinel data (2019–2026), processed in ESA SNAP, QGIS and Google Earth Engine.
+
+</details>
